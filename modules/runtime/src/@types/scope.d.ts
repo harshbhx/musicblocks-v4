@@ -3,6 +3,7 @@ export interface ILayeredMap<T extends object> {
     addFrame(frameParentID: string): string;
     removeFrame(frameID: string): void;
     updateFrameKeyMap(frameID: string, keyMap: T): void;
+    getFrameKeyMap(frameID: string): T;
     projectFlatMap(frameID: string): T;
 }
 
@@ -13,8 +14,11 @@ export interface IContextStack<T extends object> {
     /** Read/write the global frame’s entire key-map */
     contextGlobalKeyMap: T;
 
-    /** Read/write the current (top) frame’s key-map */
+    /** Read the current frame merged with its ancestors; write the top frame’s key-map */
     contextLocalKeyMap: T;
+
+    /** Read only the current (top) frame’s own key-map, without inherited keys */
+    readonly contextFrameKeyMap: T;
 
     /** Enter a new local frame */
     pushFrame(): void;
