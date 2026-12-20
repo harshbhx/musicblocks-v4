@@ -25,15 +25,15 @@ export class ThreadContext<T extends object> implements IThreadContext<T> {
         return this._stack.contextLocalKeyMap[key];
     }
     public setLocal<K extends keyof T>(key: K, value: T[K]): void {
-        const cur = this._stack.contextLocalKeyMap;
+        // Write into the top frame only, so inherited values are not copied and frozen there.
+        const cur = this._stack.contextFrameKeyMap;
         this._stack.contextLocalKeyMap = { ...cur, [key]: value };
     }
     public deleteLocal(key: keyof T): void {
-        const cur = this._stack.contextLocalKeyMap;
-        if (!((key as string) in cur)) {
+        if (!((key as string) in this._stack.contextLocalKeyMap)) {
             throw Error(`InvalidSymbolError: Symbol "${String(key)}" doesn't exist`);
         }
-        const copy = { ...cur };
+        const copy = { ...this._stack.contextFrameKeyMap };
         delete (copy as Record<string, unknown>)[key as string];
         this._stack.contextLocalKeyMap = copy as T;
     }

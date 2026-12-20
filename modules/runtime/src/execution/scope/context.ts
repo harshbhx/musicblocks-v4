@@ -95,6 +95,10 @@ export class ContextStack<T extends object> implements IContextStack<T> {
         this._layeredMap.updateFrameKeyMap(this._frameIDs.at(-1)!, keyMap);
     }
 
+    public get contextFrameKeyMap(): T {
+        return this._layeredMap.getFrameKeyMap(this._frameIDs.at(-1)!);
+    }
+
     public pushFrame(): void {
         const newID = this._layeredMap.addFrame(this._frameIDs.at(-1)!);
         this._frameIDs.push(newID);

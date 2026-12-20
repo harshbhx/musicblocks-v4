@@ -84,4 +84,29 @@ describe('Thread module', () => {
         tm.deleteThread(t1.id);
         tm.deleteThread(t2.id);
     });
+
+    it('still sees later global writes after setting a local', () => {
+        const manager = new ThreadManager<TThreadDummy>({ foo: 1 });
+        const thread = manager.createThread();
+        const other = manager.createThread();
+
+        thread.setLocal('x', 42);
+        thread.setGlobal('foo', 2);
+        expect(thread.getLocal('foo')).toBe(2);
+
+        other.setGlobal('foo', 3);
+        expect(thread.getLocal('foo')).toBe(3);
+        expect(thread.getLocal('x')).toBe(42);
+    });
+
+    it('still sees later global writes after deleting a local', () => {
+        const manager = new ThreadManager<TThreadDummy>({ foo: 1 });
+        const thread = manager.createThread();
+
+        thread.setLocal('x', 42);
+        thread.deleteLocal('x');
+        thread.setGlobal('foo', 2);
+        expect(thread.getLocal('foo')).toBe(2);
+        expect(thread.getLocal('x')).toBeUndefined();
+    });
 });
